@@ -1,0 +1,66 @@
+# Gives new entries their permanent IDs and writes merged.edn after a merge.
+#
+# GitHub runs the steps below on one of its own machines. A step either
+# `uses` a ready-made action or has shell commands to `run`.
+name: Merge
+
+# GitHub starts the workflow each time a commit on main changes something in
+# changes/, e.g. when a curator merges a pull request.
+on:
+  push:
+    branches: [main]
+    paths: ['changes/**']
+
+# GitHub runs one merge job at a time so that two runs never give out the
+# same ID.
+concurrency: merge
+
+# The workflow is allowed to write to this repository because its last step
+# commits to main.
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: DeLaGuardo/setup-clojure@13.6.1
+        with:
+          cli: latest
+
+      # Keep DanNet's downloaded code and libraries from one run to the next.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.gitlibs
+          key: clj-${{ hashFiles('deps.edn') }}
+          restore-keys: clj-
+
+      # Run DanNet's code for a merge. The code rewrites each change file
+      # that still has temporary IDs and writes merged.edn again.
+      - name: Give new entries their IDs and write merged.edn
+        run: clojure -X dk.cst.dannet.change.repository/accept
+
+      - name: Commit what changed
+        run: |
+          # Only commit when the step above changed a file because a commit
+          # with nothing in it fails.
+          if [ -n "$(git status --porcelain)" ]; then
+            # Commit as GitHub's own bot user.
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add changes merged.edn
+            git commit -m "The merged change files have their IDs, and merged.edn has every change"
+
+            # Another commit may have reached main while this job ran.
+            git pull --rebase
+            git push
+          fi

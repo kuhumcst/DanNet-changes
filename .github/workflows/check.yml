@@ -1,0 +1,75 @@
+# Checks the change file of a pull request.
+#
+# GitHub runs the steps below on one of its own machines each time someone
+# opens or updates a pull request. A step either `uses` a ready-made action
+# or has shell commands to `run`.
+name: Check
+
+# With `pull_request_target` GitHub takes this file and the code from the
+# main branch and never from the pull request. Anyone can open a pull request
+# so nothing in it gets to run here. The steps only read its one new file.
+on:
+  pull_request_target:
+
+# The workflow is only allowed to read this repository.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # Get the main branch with its whole history (`fetch-depth: 0`). The
+      # next step needs the history to compare the pull request with main.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Take the proposed change file
+        id: file
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # List the files that the pull request changes with one line per
+          # file. An added file looks like "A  changes/2026-12-07T1015-x.edn".
+          git fetch --quiet origin "pull/$NUMBER/head"
+          changed=$(git diff --name-status HEAD...FETCH_HEAD)
+          echo "$changed"
+
+          # Stop unless the list is exactly one added file in changes/.
+          if [ "$(printf '%s\n' "$changed" | wc -l)" -ne 1 ] ||
+             ! printf '%s\n' "$changed" | grep -Eqx 'A[[:space:]]+changes/[A-Za-z0-9-]+\.edn'; then
+            echo "::error::A pull request adds one new change file to changes/ and touches nothing else."
+            exit 1
+          fi
+
+          # Copy that file out of the pull request and pass its path on to
+          # the last step.
+          path=$(printf '%s\n' "$changed" | cut -f2)
+          git show "FETCH_HEAD:$path" > "$path"
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: DeLaGuardo/setup-clojure@13.6.1
+        with:
+          cli: latest
+
+      # Keep DanNet's downloaded code and libraries from one run to the next.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.gitlibs
+          key: clj-${{ hashFiles('deps.edn') }}
+          restore-keys: clj-
+
+      # Run DanNet's check on the file. The check asks the DanNet server at
+      # wordnet.dk and fails the job if the file can't be merged.
+      - name: Check the change file
+        env:
+          FILE: ${{ steps.file.outputs.path }}
+        run: clojure -X dk.cst.dannet.change.repository/check :file "\"$FILE\""

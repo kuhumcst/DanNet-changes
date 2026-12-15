@@ -1,0 +1,24 @@
+{:release "2026-10-02"
+ :files   [{:name "2026-11-10T1554-dangling-oewn-links.edn", :changes 10}
+           {:name "2026-11-27T1406-stray-spaces.edn", :changes 2}]
+ :changes
+ [{:retract #{[:dn/synset-37515 :wn/eq_synonym :en/oewn-09381255-n]}}
+  {:retract #{[:dn/synset-26945 :wn/eq_synonym :en/oewn-09473312-n]}}
+  {:retract #{[:dn/synset-9045 :wn/eq_synonym :en/oewn-08580157-n]}}
+  {:retract #{[:dn/synset-32201 :wn/eq_synonym :en/oewn-09293800-n]}}
+  {:retract #{[:dn/synset-38252 :wn/eq_synonym :en/oewn-08700313-n] [:dn/synset-38252 :wn/ili :ili/i82570]}}
+  {:retract #{[:dn/synset-3659 :wn/eq_synonym :en/oewn-02484260-n] [:dn/synset-3659 :wn/ili :ili/i48707]}
+   :add     #{[:dn/synset-3659 :wn/eq_synonym :en/oewn-02484454-n] [:dn/synset-3659 :wn/ili :ili/i48708]}}
+  {:retract #{[:dn/synset-42945 :wn/eq_synonym :en/oewn-02736899-v] [:dn/synset-42945 :wn/ili :ili/i35320]}}
+  {:retract #{[:dn/synset-44354 :wn/eq_synonym :en/oewn-02125976-v] [:dn/synset-44354 :wn/ili :ili/i30704] [:dn/synset-44354 :wn/ili :ili/i32364]}
+   :add     #{[:dn/synset-44354 :wn/eq_synonym :en/oewn-00064841-v] [:dn/synset-44354 :wn/ili :ili/i22102]}}
+  {:retract #{[:dn/synset-33105 :wn/eq_synonym :en/oewn-00932330-v] [:dn/synset-33105 :wn/ili :ili/i26262]}
+   :add     #{[:dn/synset-33105 :wn/eq_synonym :en/oewn-00022092-v] [:dn/synset-33105 :wn/ili :ili/i21876]}}
+  {:retract #{[:dn/synset-13901 :wn/eq_synonym :en/oewn-01643256-v] [:dn/synset-13901 :wn/ili :ili/i29940]}
+   :add     #{[:dn/synset-13901 :wn/eq_synonym :en/oewn-01641910-v] [:dn/synset-13901 :wn/ili :ili/i29933]}}
+  {:where   [[:dn/word-11012178 :ontolex/canonicalForm ?form]]
+   :retract #{[:dn/word-11012178 :rdf/type :ontolex/MultiwordExpression] [:dn/word-11012178 :rdfs/label #rdf/langstring ["\" faldereb\"" "da"]] [?form :ontolex/writtenRep #rdf/langstring [" faldereb" "da"]]}
+   :add     #{[:dn/word-11012178 :rdf/type :ontolex/Word] [:dn/word-11012178 :rdfs/label #rdf/langstring ["\"faldereb\"" "da"]] [?form :ontolex/writtenRep #rdf/langstring ["faldereb" "da"]]}}
+  {:where   [[:dn/word-s23002504 :ontolex/canonicalForm ?form]]
+   :retract #{[:dn/sense-23002504 :rdfs/label #rdf/langstring ["Vig _§1" "da"]] [:dn/word-s23002504 :rdf/type :ontolex/MultiwordExpression] [:dn/word-s23002504 :rdfs/label #rdf/langstring ["\"Vig \"" "da"]] [?form :ontolex/writtenRep #rdf/langstring ["Vig " "da"]]}
+   :add     #{[:dn/sense-23002504 :rdfs/label #rdf/langstring ["Vig_§1" "da"]] [:dn/word-s23002504 :rdf/type :ontolex/Word] [:dn/word-s23002504 :rdfs/label #rdf/langstring ["\"Vig\"" "da"]] [?form :ontolex/writtenRep #rdf/langstring ["Vig" "da"]]}}]}
